@@ -13,15 +13,19 @@ const organizationSchema = z.object({
   description: z.string().trim().optional(),
 });
 
+const updateOrganizationSchema = organizationSchema
+  .partial()
+  .refine(
+    (data) => Object.keys(data).length > 0,
+    "Provide at least one field to update",
+  );
+
 export async function POST(request) {
   try {
     const { userId } = await auth();
 
     if (!userId) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await request.json();
@@ -30,7 +34,7 @@ export async function POST(request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0].message },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -43,7 +47,7 @@ export async function POST(request) {
     if (existing) {
       return NextResponse.json(
         { error: "Organization already exists" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -60,14 +64,65 @@ export async function POST(request) {
 
     return NextResponse.json(
       { message: "Organization created", organization },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("Organization creation error:", error);
 
     return NextResponse.json(
       { error: "Something went wrong. Please try again." },
-      { status: 500 }
+      { status: 500 },
+    );
+  }
+}
+
+export async function PATCH(request) {
+  try {
+    const { userId } = await auth();
+
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const parsed = updateOrganizationSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0].message },
+        { status: 400 },
+      );
+    }
+
+    const [existing] = await db
+      .select()
+      .from(organizations)
+      .where(eq(organizations.clerkUserId, userId))
+      .limit(1);
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Organization not found" },
+        { status: 404 },
+      );
+    }
+
+    const [updatedOrganization] = await db
+      .update(organizations)
+      .set(parsed.data)
+      .where(eq(organizations.clerkUserId, userId))
+      .returning();
+
+    return NextResponse.json({
+      message: "Organization updated successfully",
+      organization: updatedOrganization,
+    });
+  } catch (error) {
+    console.error("Organization update error:", error);
+
+    return NextResponse.json(
+      { error: "Something went wrong. Please try again." },
+      { status: 500 },
     );
   }
 }
