@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
   ArrowRight,
@@ -42,9 +41,7 @@ export default function HomePage() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
               <CalendarDays size={20} />
             </div>
-            <span className="text-xl font-bold tracking-tight">
-              Eventora
-            </span>
+            <span className="text-xl font-bold tracking-tight">Eventora</span>
           </Link>
 
           <div className="flex items-center gap-6">
@@ -54,7 +51,13 @@ export default function HomePage() {
             >
               Features
             </Link>
-            <AuthControls />
+            <Link
+              href="#auth"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition hover:bg-indigo-700"
+            >
+              Get Started
+              <ArrowRight size={18} />
+            </Link>
           </div>
         </div>
       </nav>
@@ -73,14 +76,14 @@ export default function HomePage() {
 
             <h1 className="max-w-2xl text-5xl font-bold leading-tight tracking-tight sm:text-6xl">
               Create events.
-              <span className="block text-indigo-600">
+              <span className="block text-indigo-600" id="auth">
                 Bring people together.
               </span>
             </h1>
 
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
-              The all-in-one platform to create beautiful event pages,
-              manage registrations, and bring your events to life.
+              The all-in-one platform to create beautiful event pages, manage
+              registrations, and bring your events to life.
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
@@ -88,7 +91,7 @@ export default function HomePage() {
 
               <Link
                 href="#features"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 Explore features
                 <ArrowRight size={18} />
@@ -115,9 +118,7 @@ export default function HomePage() {
                   <p className="text-sm text-slate-500">
                     Organization dashboard
                   </p>
-                  <h3 className="mt-1 text-xl font-bold">
-                    Your Events
-                  </h3>
+                  <h3 className="mt-1 text-xl font-bold">Your Events</h3>
                 </div>
                 <div className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">
                   + New Event
@@ -128,17 +129,13 @@ export default function HomePage() {
                 <div className="rounded-xl bg-indigo-50 p-5">
                   <CalendarDays className="text-indigo-600" size={24} />
                   <p className="mt-4 text-3xl font-bold">12</p>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Total Events
-                  </p>
+                  <p className="mt-1 text-sm text-slate-500">Total Events</p>
                 </div>
 
                 <div className="rounded-xl bg-purple-50 p-5">
                   <Users className="text-purple-600" size={24} />
                   <p className="mt-4 text-3xl font-bold">248</p>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Registrations
-                  </p>
+                  <p className="mt-1 text-sm text-slate-500">Registrations</p>
                 </div>
               </div>
 
@@ -186,7 +183,10 @@ export default function HomePage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="border-t border-slate-100 bg-slate-50 py-24">
+      <section
+        id="features"
+        className="border-t border-slate-100 bg-slate-50 py-24"
+      >
         <div className="mx-auto max-w-7xl px-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-semibold text-indigo-600">
@@ -196,8 +196,8 @@ export default function HomePage() {
               Everything you need to run successful events
             </h2>
             <p className="mt-4 text-slate-600">
-              From the first invitation to the final attendee, Eventora
-              makes event management simpler.
+              From the first invitation to the final attendee, Eventora makes
+              event management simpler.
             </p>
           </div>
 
@@ -214,9 +214,7 @@ export default function HomePage() {
                     <Icon size={25} />
                   </div>
 
-                  <h3 className="mt-6 text-xl font-bold">
-                    {feature.title}
-                  </h3>
+                  <h3 className="mt-6 text-xl font-bold">{feature.title}</h3>
 
                   <p className="mt-3 leading-7 text-slate-600">
                     {feature.description}
@@ -236,9 +234,7 @@ export default function HomePage() {
         <p className="mx-auto mt-4 max-w-xl text-indigo-100">
           Get started with Eventora and make your next event unforgettable.
         </p>
-        <div className="mt-8 flex justify-center">
-          <AuthControls />
-        </div>
+        <div className="mt-8 flex justify-center"></div>
       </section>
 
       {/* Footer */}
