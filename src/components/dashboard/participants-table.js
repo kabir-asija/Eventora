@@ -1,15 +1,15 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { Download, Search, Users, RefreshCw } from "lucide-react";
+import Link from "next/link";
 
 export default function ParticipantsTable() {
   const [participants, setParticipants] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [eventOptions, setEventOptions] = useState([]);
-const [selectedEvent, setSelectedEvent] = useState("");
+  const [selectedEvent, setSelectedEvent] = useState("");
   const [error, setError] = useState("");
 
   const fetchParticipants = useCallback(async () => {
@@ -20,16 +20,14 @@ const [selectedEvent, setSelectedEvent] = useState("");
       const params = new URLSearchParams();
 
       if (selectedEvent) {
-  params.set("eventId", selectedEvent);
-}
+        params.set("eventId", selectedEvent);
+      }
 
       if (search.trim()) {
         params.set("search", search.trim());
       }
 
-      const response = await fetch(
-        `/api/participants?${params.toString()}`
-      );
+      const response = await fetch(`/api/participants?${params.toString()}`);
 
       const data = await response.json();
 
@@ -44,7 +42,7 @@ const [selectedEvent, setSelectedEvent] = useState("");
     } finally {
       setLoading(false);
     }
- }, [search, selectedEvent]);
+  }, [search, selectedEvent]);
 
   useEffect(() => {
     fetchParticipants();
@@ -79,9 +77,7 @@ const [selectedEvent, setSelectedEvent] = useState("");
       item.phone,
       item.eventName,
       item.ticketName || "General",
-      item.createdAt
-        ? new Date(item.createdAt).toLocaleString()
-        : "",
+      item.createdAt ? new Date(item.createdAt).toLocaleString() : "",
     ]);
 
     const csv = [
@@ -116,9 +112,7 @@ const [selectedEvent, setSelectedEvent] = useState("");
           <p className="mt-3 text-3xl font-bold text-slate-900">
             {loading ? "..." : participants.length}
           </p>
-          <p className="mt-1 text-xs text-slate-400">
-            Matching registrations
-          </p>
+          <p className="mt-1 text-xs text-slate-400">Matching registrations</p>
         </div>
 
         <div className="rounded-xl border bg-white p-5">
@@ -141,9 +135,7 @@ const [selectedEvent, setSelectedEvent] = useState("");
       <div className="overflow-hidden rounded-xl border bg-white">
         <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-semibold text-slate-900">
-              All registrations
-            </h2>
+            <h2 className="font-semibold text-slate-900">All registrations</h2>
             <p className="text-xs text-slate-500">
               Search by participant, email, registration ID or event.
             </p>
@@ -151,18 +143,18 @@ const [selectedEvent, setSelectedEvent] = useState("");
 
           <div className="flex gap-2">
             <select
-  value={selectedEvent}
-  onChange={(event) => setSelectedEvent(event.target.value)}
-  className="h-10 rounded-lg border bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
->
-  <option value="">All events</option>
+              value={selectedEvent}
+              onChange={(event) => setSelectedEvent(event.target.value)}
+              className="h-10 rounded-lg border bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="">All events</option>
 
-  {eventOptions.map((event) => (
-    <option key={event.id} value={event.id}>
-      {event.name}
-    </option>
-  ))}
-</select>
+              {eventOptions.map((event) => (
+                <option key={event.id} value={event.id}>
+                  {event.name}
+                </option>
+              ))}
+            </select>
             <div className="relative flex-1 sm:w-72">
               <Search
                 size={17}
@@ -208,7 +200,10 @@ const [selectedEvent, setSelectedEvent] = useState("");
             <tbody className="divide-y">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-12 text-center text-slate-500">
+                  <td
+                    colSpan={5}
+                    className="px-5 py-12 text-center text-slate-500"
+                  >
                     Loading registrations...
                   </td>
                 </tr>
@@ -226,7 +221,18 @@ const [selectedEvent, setSelectedEvent] = useState("");
                 </tr>
               ) : (
                 participants.map((participant) => (
-                  <tr key={participant.id} className="hover:bg-slate-50">
+                  <tr
+                    key={participant.id}
+                    className="cursor-pointer transition hover:bg-indigo-50"
+                    onClick={() => {
+                      if (!participant.id) {
+                        console.error("Missing participant ID:", participant);
+                        return;
+                      }
+
+                      window.location.href = `/dashboard/participants/${participant.id}`;
+                    }}
+                  >
                     <td className="px-5 py-4">
                       <p className="font-medium text-slate-900">
                         {participant.participantName}
@@ -235,21 +241,17 @@ const [selectedEvent, setSelectedEvent] = useState("");
                         {participant.email}
                       </p>
                     </td>
-
                     <td className="px-5 py-4 text-slate-700">
                       {participant.eventName}
                     </td>
-
                     <td className="px-5 py-4">
                       <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">
                         {participant.ticketName || "General"}
                       </span>
                     </td>
-
                     <td className="px-5 py-4 font-mono text-xs text-slate-600">
                       {participant.registrationCode}
                     </td>
-
                     <td className="px-5 py-4 text-xs text-slate-500">
                       {participant.createdAt
                         ? new Date(participant.createdAt).toLocaleDateString()
