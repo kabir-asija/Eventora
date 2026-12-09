@@ -12,6 +12,7 @@ import {
   Eye,
   Pencil,
   Monitor,
+  Palette,
 } from "lucide-react";
 
 const sectionTypes = [
@@ -24,6 +25,14 @@ const sectionTypes = [
   { value: "contact", label: "Contact" },
 ];
 
+const defaultAppearance = {
+  primaryColor: "#4f46e5",
+  backgroundColor: "#ffffff",
+  textColor: "#0f172a",
+  fontFamily: "Inter",
+  template: "modern",
+};
+
 const createSection = (type, sortOrder) => ({
   id: `temp-${Date.now()}-${Math.random()}`,
   type,
@@ -35,25 +44,46 @@ const createSection = (type, sortOrder) => ({
 
 export default function LandingPageBuilder({ eventId, event }) {
   const [sections, setSections] = useState([]);
+  const [appearance, setAppearance] = useState(defaultAppearance);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingAppearance, setSavingAppearance] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [activeTab, setActiveTab] = useState("editor");
 
   const apiUrl = `/api/events/${eventId}/sections`;
+  const appearanceUrl = `/api/events/${eventId}/appearance`;
 
   useEffect(() => {
-    async function loadSections() {
+    async function loadBuilder() {
       try {
-        const response = await fetch(apiUrl);
-        const data = await response.json();
+        const [sectionsResponse, appearanceResponse] = await Promise.all([
+          fetch(apiUrl),
+          fetch(appearanceUrl),
+        ]);
 
-        if (!response.ok) {
-          throw new Error(data.error || "Could not load sections.");
+        const sectionsData = await sectionsResponse.json();
+        const appearanceData = await appearanceResponse.json();
+
+        if (!sectionsResponse.ok) {
+          throw new Error(sectionsData.error || "Could not load sections.");
         }
 
-        setSections(data.sections || []);
+        if (!appearanceResponse.ok) {
+          throw new Error(
+            appearanceData.error || "Could not load appearance settings.",
+          );
+        }
+
+        setSections(sectionsData.sections || []);
+
+        setAppearance({
+          ...defaultAppearance,
+          ...(appearanceData.settings || {}),
+        });
       } catch (err) {
         setError(err.message);
       } finally {
@@ -61,8 +91,8 @@ export default function LandingPageBuilder({ eventId, event }) {
       }
     }
 
-    loadSections();
-  }, [apiUrl]);
+    loadBuilder();
+  }, [apiUrl, appearanceUrl]);
 
   function updateSection(id, updates) {
     setSections((current) =>
@@ -70,6 +100,14 @@ export default function LandingPageBuilder({ eventId, event }) {
         section.id === id ? { ...section, ...updates } : section,
       ),
     );
+    setSuccess("");
+  }
+
+  function updateAppearance(key, value) {
+    setAppearance((current) => ({
+      ...current,
+      [key]: value,
+    }));
     setSuccess("");
   }
 
@@ -139,6 +177,36 @@ export default function LandingPageBuilder({ eventId, event }) {
     }
   }
 
+  async function saveAppearance() {
+    if (savingAppearance) return;
+
+    setSavingAppearance(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch(appearanceUrl, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(appearance),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not save appearance settings.");
+      }
+
+      setSuccess("Appearance settings saved successfully!");
+    } catch (err) {
+      setError(err.message || "Could not save appearance settings.");
+    } finally {
+      setSavingAppearance(false);
+    }
+  }
+
   async function deleteSection(section) {
     if (section.isNew) {
       setSections((current) =>
@@ -197,10 +265,27 @@ export default function LandingPageBuilder({ eventId, event }) {
     return (
       <div className="flex min-h-60 items-center justify-center gap-2 text-sm text-slate-500">
         <Loader2 className="animate-spin" size={18} />
-        Loading sections...
+        Loading landing page builder...
       </div>
     );
   }
+
+  const previewFont =
+    appearance.fontFamily === "Georgia"
+      ? "Georgia, serif"
+      : appearance.fontFamily === "Arial"
+        ? "Arial, sans-serif"
+        : appearance.fontFamily === "Roboto"
+          ? "Roboto, sans-serif"
+          : appearance.fontFamily === "Poppins"
+            ? "Poppins, sans-serif"
+            : "Inter, sans-serif";
+
+  const previewTemplateClasses = {
+    modern: "rounded-2xl shadow-sm",
+    classic: "rounded-none border-y-4",
+    minimal: "rounded-none shadow-none",
+  };
 
   return (
     <div className="space-y-6">
@@ -233,30 +318,167 @@ export default function LandingPageBuilder({ eventId, event }) {
         </button>
       </div>
 
+      {error && (
+        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      {success && (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+          {success}
+        </p>
+      )}
+
       {/* Editor */}
       {activeTab === "editor" ? (
         <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="mb-4 flex items-center gap-2">
-              <Plus size={18} className="text-indigo-600" />
-              <h2 className="font-semibold text-slate-900">Add a section</h2>
+          <aside className="h-fit space-y-6">
+            {/* Add sections */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="mb-4 flex items-center gap-2">
+                <Plus size={18} className="text-indigo-600" />
+                <h2 className="font-semibold text-slate-900">Add a section</h2>
+              </div>
+
+              <div className="space-y-2">
+                {sectionTypes.map((type) => (
+                  <button
+                    key={type.value}
+                    type="button"
+                    onClick={() => addSection(type.value)}
+                    className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                  >
+                    {type.label}
+                    <Plus size={16} />
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="space-y-2">
-              {sectionTypes.map((type) => (
+            {/* Appearance settings */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="mb-5 flex items-center gap-2">
+                <Palette size={18} className="text-indigo-600" />
+                <h2 className="font-semibold text-slate-900">
+                  Page appearance
+                </h2>
+              </div>
+
+              <div className="space-y-5">
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                    Primary color
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={appearance.primaryColor}
+                      onChange={(e) =>
+                        updateAppearance("primaryColor", e.target.value)
+                      }
+                      className="h-10 w-14 cursor-pointer rounded border border-slate-200"
+                    />
+                    <span className="text-sm text-slate-500">
+                      {appearance.primaryColor}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                    Background color
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={appearance.backgroundColor}
+                      onChange={(e) =>
+                        updateAppearance("backgroundColor", e.target.value)
+                      }
+                      className="h-10 w-14 cursor-pointer rounded border border-slate-200"
+                    />
+                    <span className="text-sm text-slate-500">
+                      {appearance.backgroundColor}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                    Text color
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={appearance.textColor}
+                      onChange={(e) =>
+                        updateAppearance("textColor", e.target.value)
+                      }
+                      className="h-10 w-14 cursor-pointer rounded border border-slate-200"
+                    />
+                    <span className="text-sm text-slate-500">
+                      {appearance.textColor}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                    Font family
+                  </label>
+                  <select
+                    value={appearance.fontFamily}
+                    onChange={(e) =>
+                      updateAppearance("fontFamily", e.target.value)
+                    }
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500"
+                  >
+                    {["Inter", "Arial", "Georgia", "Poppins", "Roboto"].map(
+                      (font) => (
+                        <option key={font} value={font}>
+                          {font}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                    Page template
+                  </label>
+                  <select
+                    value={appearance.template}
+                    onChange={(e) =>
+                      updateAppearance("template", e.target.value)
+                    }
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500"
+                  >
+                    <option value="modern">Modern</option>
+                    <option value="classic">Classic</option>
+                    <option value="minimal">Minimal</option>
+                  </select>
+                </div>
+
                 <button
-                  key={type.value}
                   type="button"
-                  onClick={() => addSection(type.value)}
-                  className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                  onClick={saveAppearance}
+                  disabled={savingAppearance}
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
                 >
-                  {type.label}
-                  <Plus size={16} />
+                  {savingAppearance ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <Save size={16} />
+                  )}
+                  {savingAppearance ? "Saving..." : "Save appearance"}
                 </button>
-              ))}
+              </div>
             </div>
           </aside>
 
+          {/* Sections editor */}
           <div className="space-y-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
@@ -277,21 +499,9 @@ export default function LandingPageBuilder({ eventId, event }) {
                 ) : (
                   <Save size={16} />
                 )}
-                {saving ? "Saving..." : "Save changes"}
+                {saving ? "Saving..." : "Save sections"}
               </button>
             </div>
-
-            {error && (
-              <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                {error}
-              </p>
-            )}
-
-            {success && (
-              <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
-                {success}
-              </p>
-            )}
 
             {sections.length === 0 && (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
@@ -359,9 +569,9 @@ export default function LandingPageBuilder({ eventId, event }) {
                     </label>
                     <input
                       value={section.title}
-                      onChange={(event) =>
+                      onChange={(e) =>
                         updateSection(section.id, {
-                          title: event.target.value,
+                          title: e.target.value,
                         })
                       }
                       maxLength={255}
@@ -376,11 +586,11 @@ export default function LandingPageBuilder({ eventId, event }) {
                     <textarea
                       rows={4}
                       value={section.content?.description || ""}
-                      onChange={(event) =>
+                      onChange={(e) =>
                         updateSection(section.id, {
                           content: {
                             ...section.content,
-                            description: event.target.value,
+                            description: e.target.value,
                           },
                         })
                       }
@@ -395,57 +605,74 @@ export default function LandingPageBuilder({ eventId, event }) {
         </div>
       ) : (
         /* Live preview */
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center gap-2 border-b bg-slate-50 px-5 py-3">
+        <div
+          className="overflow-hidden border border-slate-200 shadow-sm"
+          style={{
+            backgroundColor: appearance.backgroundColor,
+            color: appearance.textColor,
+            fontFamily: previewFont,
+          }}
+        >
+          <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3">
             <Monitor size={17} className="text-slate-500" />
             <span className="text-sm font-medium text-slate-600">
-              Live page preview
+              Live page preview · {appearance.template}
             </span>
           </div>
 
           <div className="mx-auto max-w-4xl px-6 py-12 sm:px-12">
-           <div className="rounded-2xl bg-indigo-600 px-6 py-12 text-white sm:px-10">
-  <p className="text-sm font-semibold uppercase tracking-widest text-indigo-200">
-    {event.category || "Featured Event"}
-  </p>
+            <div
+              className={`px-6 py-12 text-white sm:px-10 ${previewTemplateClasses[appearance.template]}`}
+              style={{ backgroundColor: appearance.primaryColor }}
+            >
+              <p className="text-sm font-semibold uppercase tracking-widest opacity-75">
+                {event.category || "Featured Event"}
+              </p>
 
-  <h1 className="mt-4 text-3xl font-bold sm:text-5xl">
-    {event.name}
-  </h1>
+              <h1 className="mt-4 text-3xl font-bold sm:text-5xl">
+                {event.name}
+              </h1>
 
-  <p className="mt-4 max-w-2xl text-sm leading-7 text-indigo-100">
-    {event.description || "Event description will appear here."}
-  </p>
+              <p className="mt-4 max-w-2xl text-sm leading-7 opacity-85">
+                {event.description || "Event description will appear here."}
+              </p>
 
-  <div className="mt-6 flex flex-wrap gap-4 text-sm text-indigo-100">
-    {event.startAt && (
-      <span>
-        {new Date(event.startAt).toLocaleString("en-IN", {
-          dateStyle: "medium",
-          timeStyle: "short",
-        })}
-      </span>
-    )}
+              <div className="mt-6 flex flex-wrap gap-4 text-sm opacity-85">
+                {event.startAt && (
+                  <span>
+                    {new Date(event.startAt).toLocaleString("en-IN", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </span>
+                )}
 
-    {event.venue && <span>{event.venue}</span>}
-  </div>
+                {event.venue && <span>{event.venue}</span>}
+              </div>
 
-  <button
-    type="button"
-    className="mt-7 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-indigo-700"
-  >
-    Register now
-  </button>
-</div>
+              <button
+                type="button"
+                className="mt-7 rounded-lg bg-white px-5 py-3 text-sm font-semibold"
+                style={{ color: appearance.primaryColor }}
+              >
+                Register now
+              </button>
+            </div>
 
             <div className="space-y-10 py-10">
               {sections.map((section) => (
-                <section key={section.id}>
-                  <h2 className="text-2xl font-bold text-slate-900">
+                <section
+                  key={section.id}
+                  className={`p-5 ${previewTemplateClasses[appearance.template]}`}
+                >
+                  <h2
+                    className="text-2xl font-bold"
+                    style={{ color: appearance.primaryColor }}
+                  >
                     {section.title}
                   </h2>
 
-                  <div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-600">
+                  <div className="mt-4 whitespace-pre-wrap text-sm leading-7">
                     {section.content?.description ||
                       `Your ${section.type} content will appear here.`}
                   </div>
@@ -453,7 +680,7 @@ export default function LandingPageBuilder({ eventId, event }) {
               ))}
 
               {sections.length === 0 && (
-                <p className="py-10 text-center text-sm text-slate-400">
+                <p className="py-10 text-center text-sm opacity-60">
                   Add sections in the editor to see them here.
                 </p>
               )}

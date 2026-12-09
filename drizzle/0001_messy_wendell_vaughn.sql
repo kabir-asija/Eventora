@@ -1,0 +1,1 @@
+ALTER TABLE "events" ADD COLUMN "landing_page_settings" jsonb DEFAULT '{}'::jsonb NOT NULL;

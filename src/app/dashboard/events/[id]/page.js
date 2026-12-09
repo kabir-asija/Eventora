@@ -190,12 +190,12 @@ async function EventDetailsContent({ params }) {
             </a>
             <DeleteEventButton eventId={event.id} eventName={event.name} />
             <Link
-  href={`/dashboard/participants?eventId=${event.id}`}
-  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
->
-  <Users size={16} />
-  View Participants
-</Link>
+              href={`/dashboard/participants?eventId=${event.id}`}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+              <Users size={16} />
+              View Participants
+            </Link>
           </div>
         </div>
 
@@ -338,10 +338,19 @@ async function EventDetailsContent({ params }) {
           <h2 className="font-semibold text-indigo-950">
             Next: Customize your event
           </h2>
+
           <p className="mt-2 text-sm leading-6 text-indigo-800">
-            Your event details are saved. Next, design its public landing page,
-            add sections, and configure registration.
+            Design your public landing page, add sections, customize its
+            appearance, and create an engaging experience for attendees.
           </p>
+
+          <Link
+            href={`/dashboard/events/${event.id}/builder`}
+            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700"
+          >
+            <Pencil size={16} />
+            Customize Landing Page
+          </Link>
         </section>
       </div>
     </DashboardShell>

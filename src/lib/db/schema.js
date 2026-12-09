@@ -1,4 +1,3 @@
-
 import {
   pgTable,
   uuid,
@@ -17,9 +16,7 @@ export const organizations = pgTable(
   "organizations",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    clerkUserId: varchar("clerk_user_id", { length: 255 })
-      .notNull()
-      .unique(),
+    clerkUserId: varchar("clerk_user_id", { length: 255 }).notNull().unique(),
     name: varchar("name", { length: 255 }).notNull(),
     email: varchar("email", { length: 255 }).notNull(),
     phone: varchar("phone", { length: 30 }),
@@ -29,9 +26,7 @@ export const organizations = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [
-    uniqueIndex("organizations_email_idx").on(table.email),
-  ]
+  (table) => [uniqueIndex("organizations_email_idx").on(table.email)],
 );
 
 // Events
@@ -59,9 +54,9 @@ export const events = pgTable(
     bannerUrl: text("banner_url"),
     logoUrl: text("logo_url"),
 
-    status: varchar("status", { length: 20 })
-      .default("draft")
-      .notNull(),
+    landingPageSettings: jsonb("landing_page_settings").default({}).notNull(),
+
+    status: varchar("status", { length: 20 }).default("draft").notNull(),
 
     maxRegistrations: integer("max_registrations"),
     registrationStart: timestamp("registration_start", {
@@ -79,9 +74,7 @@ export const events = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [
-    index("events_organization_idx").on(table.organizationId),
-  ]
+  (table) => [index("events_organization_idx").on(table.organizationId)],
 );
 
 // Landing page sections
@@ -135,8 +128,10 @@ export const registrations = pgTable(
     eventId: uuid("event_id")
       .notNull()
       .references(() => events.id, { onDelete: "cascade" }),
-    ticketCategoryId: uuid("ticket_category_id")
-      .references(() => ticketCategories.id, { onDelete: "set null" }),
+    ticketCategoryId: uuid("ticket_category_id").references(
+      () => ticketCategories.id,
+      { onDelete: "set null" },
+    ),
 
     registrationCode: varchar("registration_code", { length: 50 })
       .notNull()
@@ -153,7 +148,7 @@ export const registrations = pgTable(
   (table) => [
     index("registrations_event_idx").on(table.eventId),
     index("registrations_email_idx").on(table.email),
-  ]
+  ],
 );
 
 // Custom registration answers
