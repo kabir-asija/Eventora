@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Download, Search, Users, RefreshCw } from "lucide-react";
 import Link from "next/link";
+import { Skeleton } from "../ui/skelton";
 
 export default function ParticipantsTable() {
   const [participants, setParticipants] = useState([]);
@@ -109,9 +110,13 @@ export default function ParticipantsTable() {
             </p>
             <Users className="text-indigo-600" size={20} />
           </div>
-          <p className="mt-3 text-3xl font-bold text-slate-900">
-            {loading ? "..." : participants.length}
-          </p>
+            {loading ? (
+              <Skeleton className="mt-3 h-9 w-20" />
+            ) : (
+              <p className="mt-3 text-3xl font-bold text-slate-900">
+                {participants.length}
+              </p>
+            )}
           <p className="mt-1 text-xs text-slate-400">Matching registrations</p>
         </div>
 
@@ -200,11 +205,20 @@ export default function ParticipantsTable() {
             <tbody className="divide-y">
               {loading ? (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="px-5 py-12 text-center text-slate-500"
-                  >
-                    Loading registrations...
+                  <td colSpan={5} className="px-5 py-6">
+                    <div className="space-y-4">
+                      {Array.from({ length: 5 }).map((_, index) => (
+                        <div key={index} className="flex items-center gap-4">
+                          <Skeleton className="h-10 w-10 rounded-full" />
+                          <div className="flex-1 space-y-2">
+                            <Skeleton className="h-4 w-40" />
+                            <Skeleton className="h-3 w-56" />
+                          </div>
+                          <Skeleton className="hidden h-4 w-28 md:block" />
+                          <Skeleton className="hidden h-4 w-24 md:block" />
+                        </div>
+                      ))}
+                    </div>
                   </td>
                 </tr>
               ) : participants.length === 0 ? (

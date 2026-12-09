@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { and, count, desc, eq } from "drizzle-orm";
@@ -256,12 +255,8 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-sm text-slate-500">Loading dashboard...</div>
-      }
-    >
+ 
       <DashboardContent />
-    </Suspense>
+
   );
 }

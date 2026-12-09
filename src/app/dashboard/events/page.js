@@ -16,6 +16,7 @@ import {
 import { db } from "@/lib/db";
 import { organizations, events, registrations } from "@/lib/db/schema";
 import DashboardShell from "@/components/dashboard/dashboard-shell";
+import { Skeleton } from "@/components/ui/skelton";
 
 function formatDate(date) {
   if (!date) return "Date not set";
@@ -345,7 +346,57 @@ export default function EventsPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-slate-500">Loading events...</div>
+        <div className="space-y-8 p-6 md:p-8">
+          {/* Page heading */}
+          <div className="flex items-center justify-between">
+            <div className="space-y-2">
+              <Skeleton className="h-8 w-40" />
+              <Skeleton className="h-4 w-64" />
+            </div>
+            <Skeleton className="h-10 w-32 rounded-lg" />
+          </div>
+
+          {/* Statistics cards */}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className="rounded-xl border border-slate-200 bg-white p-5"
+              >
+                <div className="flex items-center justify-between">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-5 w-5 rounded" />
+                </div>
+                <Skeleton className="mt-4 h-9 w-16" />
+              </div>
+            ))}
+          </div>
+
+          {/* Event cards */}
+          <div className="space-y-4">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="rounded-xl border border-slate-200 bg-white p-5"
+              >
+                <div className="flex flex-col justify-between gap-5 lg:flex-row">
+                  <div className="flex-1 space-y-4">
+                    <Skeleton className="h-6 w-56" />
+                    <Skeleton className="h-4 w-72" />
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="h-2 w-full rounded-full" />
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <Skeleton className="h-9 w-24 rounded-lg" />
+                    <Skeleton className="h-9 w-24 rounded-lg" />
+                    <Skeleton className="h-9 w-24 rounded-lg" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       }
     >
       <EventsContent />
