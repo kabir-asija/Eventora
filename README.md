@@ -165,10 +165,6 @@ Recommended manual testing workflow:
 10. Check participant details and CSV export in the dashboard.
 11. Test editing, closing, cancelling, and deleting events.
 
-## Deployment
-
-Deployment URL: `ADD_DEPLOYED_URL`
-
 Configure all required environment variables in your hosting provider before deployment. Run database migrations against the production database.
 
 ## Known Limitations
